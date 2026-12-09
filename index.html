@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emirhan Pixel Maker</title>
+<style>
+body {
+  background:#151515;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+h1 {color:#ffcc33;}
+canvas {
+  max-width:90%;
+  image-rendering:pixelated;
+  border:3px solid #ffcc33;
+  margin:20px;
+}
+button,input {
+  padding:12px;
+  margin:10px;
+  border-radius:8px;
+}
+button {
+  background:#ffcc33;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>👑 EMİRHAN PIXEL MAKER</h1>
+<p>Fotoğrafını seç ve piksel tasarımına dönüştür!</p>
+
+<input type="file" id="photo" accept="image/*">
+<br>
+<label>Piksel boyutu:</label>
+<input type="range" id="size" min="8" max="100" value="40">
+<br>
+<canvas id="canvas" width="40" height="40"></canvas>
+<br>
+<button id="download">PNG OLARAK KAYDET</button>
+
+<script>
+const photo = document.getElementById("photo");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const size = document.getElementById("size");
+
+let img = new Image();
+
+function draw() {
+  if (!img.src) return;
+
+  const s = Number(size.value);
+  canvas.width = s;
+  canvas.height = s;
+
+  ctx.imageSmoothingEnabled = false;
+
+  const scale = Math.min(s/img.width, s/img.height);
+  const w = img.width * scale;
+  const h = img.height * scale;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,s,s);
+  ctx.drawImage(img,(s-w)/2,(s-h)/2,w,h);
+}
+
+photo.onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  img.src = URL.createObjectURL(file);
+  img.onload = draw;
+};
+
+size.oninput = draw;
+
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "emirhan-pixel.png";
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+};
+</script>
+
+</body>
+</html>
