@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emirhan R Place Maker</title>
+<style>
+body{background:#171717;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#ffcc33}
+canvas{width:min(90vw,500px);height:auto;image-rendering:pixelated;border:3px solid #ffcc33}
+button,input,select{padding:12px;margin:10px;border-radius:8px}
+button{background:#ffcc33;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>👑 EMİRHAN R/PLACE MAKER</h1>
+<p>Fotoğrafını seç ve piksel haritası oluştur!</p>
+<input type="file" id="photo" accept="image/*">
+<br>
+<label>Piksel çözünürlüğü:</label>
+<input type="range" id="resolution" min="16" max="100" value="50">
+<p id="info">Henüz fotoğraf seçilmedi.</p>
+<canvas id="canvas" width="50" height="50"></canvas>
+<br>
+<button id="save">PNG İNDİR</button>
+<script>
+const photo=document.getElementById("photo");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const resolution=document.getElementById("resolution");
+const info=document.getElementById("info");
+let img=null;
+
+const palette=[
+"#FFFFFF","#000000","#E4E4E4","#888888",
+"#E50000","#FF4500","#FFA800","#FFD635",
+"#00A368","#00CC78","#7EED56","#2450A4",
+"#3690EA","#51E9F4","#811E9F","#B44AC0",
+"#FF99AA","#9C6926","#6D482F"
+];
+
+function closest(r,g,b){
+ let best=palette[0],dist=Infinity;
+ for(const hex of palette){
+  const c=hex.match(/[A-Fa-f0-9]{2}/g).map(x=>parseInt(x,16));
+  const d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;
+  if(d<dist){dist=d;best=hex;}
+ }
+ return best;
+}
+
+function draw(){
+ if(!img)return;
+ const n=Number(resolution.value);
+ canvas.width=n;canvas.height=n;
+ const temp=document.createElement("canvas");
+ temp.width=n;temp.height=n;
+ const t=temp.getContext("2d",{willReadFrequently:true});
+ const scale=Math.min(n/img.width,n/img.height);
+ const w=img.width*scale,h=img.height*scale;
+ t.fillStyle="#FFFFFF";t.fillRect(0,0,n,n);
+ t.drawImage(img,(n-w)/2,(n-h)/2,w,h);
+ const data=t.getImageData(0,0,n,n).data;
+ for(let y=0;y<n;y++){
+  for(let x=0;x<n;x++){
+   const i=(y*n+x)*4;
+   ctx.fillStyle=closest(data[i],data[i+1],data[i+2]);
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+ info.textContent=n+" x "+n+" piksel | "+palette.length+" renk";
+}
+photo.onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ img=new Image();
+ img.onload=draw;
+ img.src=URL.createObjectURL(file);
+};
+resolution.oninput=draw;
+document.getElementById("save").onclick=()=>{
+ if(!img){alert("Önce fotoğraf seç!");return;}
+ const a=document.createElement("a");
+ a.download="emirhan-rplace.png";
+ a.href=canvas.toDataURL("image/png");
+ a.click();
+};
+</script>
+</body>
+</html>
