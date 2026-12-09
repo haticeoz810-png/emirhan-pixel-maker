@@ -366,6 +366,41 @@ function exportPlan(){
   draw();
  }
 }
+}<h3>📊 Piksel Sıralama</h3>
+<button onclick="sortPixels('left')">Soldan Sağa</button>
+<button onclick="sortPixels('top')">Yukarıdan Aşağıya</button>
+<button onclick="sortPixels('remaining')">Kalan Pikseller</button>
+<p id="sortResult">Sıralama bekleniyor.</p>function sortPixels(mode){
+ if(!pixels.length)return alert("Önce fotoğraf yükle!");
+
+ let result=[...plan];
+
+ if(mode==="left"){
+  result.sort((a,b)=>a.x-b.x || a.y-b.y);
+ }
+
+ if(mode==="top"){
+  result.sort((a,b)=>a.y-b.y || a.x-b.x);
+ }
+
+ if(mode==="remaining"){
+  result=result.filter(p=>{
+   const index=p.y*canvas.width+p.x;
+   return !completed.has(index);
+  });
+ }
+
+ const list=document.getElementById("planList");
+ list.innerHTML="";
+
+ result.forEach(p=>{
+  const li=document.createElement("li");
+  li.textContent=`X:${p.x} Y:${p.y} Renk:${p.color}`;
+  list.appendChild(li);
+ });
+
+ document.getElementById("sortResult").textContent=
+ result.length+" piksel gösteriliyor.";
 }
 <button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
