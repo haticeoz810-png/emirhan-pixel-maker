@@ -329,7 +329,43 @@ function exportPlan(){
  document.getElementById("searchResult").textContent=
   `Bulundu! X:${x} Y:${y} Renk:${color}`;
 
- draw();
+ draw();<div id="colors">Henüz görsel yok.</div><h3>🔍 Renk Ara</h3>
+<input type="text" id="searchColor" placeholder="#FF0000">
+<button onclick="searchColorPixels()">RENGİ BUL</button>
+<p id="colorResult">Henüz arama yapılmadı.</p>function searchColorPixels(){
+ if(!pixels.length)return alert("Önce fotoğraf yükle!");
+
+ const input=document.getElementById("searchColor").value.trim().toUpperCase();
+
+ if(!/^#[0-9A-F]{6}$/.test(input)){
+  return alert("Geçerli HEX renk gir! Örnek: #FF0000");
+ }
+
+ let count=0;
+ let first=null;
+
+ for(let i=0;i<pixels.length/4;i++){
+  if(getColor(i)===input){
+   count++;
+   if(first===null)first=i;
+  }
+ }
+
+ document.getElementById("colorResult").textContent=
+  input+" renginden "+count+" piksel bulundu.";
+
+ if(first!==null){
+  selected=first;
+  const x=first%canvas.width;
+  const y=Math.floor(first/canvas.width);
+
+  document.getElementById("x").textContent=x;
+  document.getElementById("y").textContent=y;
+  document.getElementById("color").textContent=input;
+
+  draw();
+ }
+}
 }
 <button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
