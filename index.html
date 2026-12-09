@@ -4,90 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emirhan Pixel Maker</title>
+<title>Rplace Pixel Helper</title>
 <style>
 body {
-  background:#151515;
+  background:#171717;
   color:white;
   font-family:Arial;
   text-align:center;
-  padding:20px;
+  padding:15px;
 }
-h1 {color:#ffcc33;}
 canvas {
-  max-width:90%;
   image-rendering:pixelated;
-  border:3px solid #ffcc33;
-  margin:20px;
+  max-width:95%;
+  max-height:65vh;
+  border:2px solid white;
+  cursor:crosshair;
 }
 button,input {
   padding:12px;
   margin:10px;
-  border-radius:8px;
 }
-button {
-  background:#ffcc33;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
+#result {
+  background:#292929;
+  padding:15px;
+  border-radius:10px;
+  margin:15px auto;
+  max-width:350px;
+}
+#colorBox {
+  display:inline-block;
+  width:25px;
+  height:25px;
+  border:1px solid white;
+  vertical-align:middle;
 }
 </style>
 </head>
 <body>
 
-<h1>👑 EMİRHAN PIXEL MAKER</h1>
-<p>Fotoğrafını seç ve piksel tasarımına dönüştür!</p>
+<h1>🎨 RPLACE PIXEL HELPER</h1>
+<p>Görselini seç ve piksel haritasını oluştur.</p>
 
-<input type="file" id="photo" accept="image/*">
+<input type="file" id="file" accept="image/*">
 <br>
-<label>Piksel boyutu:</label>
-<input type="range" id="size" min="8" max="100" value="40">
+<label>Pixel boyutu:</label>
+<input type="number" id="size" value="20" min="1" max="100">
 <br>
-<canvas id="canvas" width="40" height="40"></canvas>
+<button onclick="convert()">DÖNÜŞTÜR</button>
+
 <br>
-<button id="download">PNG OLARAK KAYDET</button>
+<canvas id="canvas"></canvas>
+
+<div id="result">
+  <h3>📍 Piksel Bilgisi</h3>
+  <p>X: <span id="x">-</span></p>
+  <p>Y: <span id="y">-</span></p>
+  <p>Renk: <span id="color">-</span></p>
+  <span id="colorBox"></span>
+</div>
+
+<p id="info"></p>
 
 <script>
-const photo = document.getElementById("photo");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-const size = document.getElementById("size");
 
-let img = new Image();
+function convert() {
+ const file = document.getElementById("file").files[0];
+ if (!file) return alert("Önce fotoğraf seç!");
 
-function draw() {
-  if (!img.src) return;
+ const img = new Image();
 
-  const s = Number(size.value);
-  canvas.width = s;
-  canvas.height = s;
+ img.onload = () => {
+  const size = Math.max(1, Number(document.getElementById("size").value));
 
-  ctx.imageSmoothingEnabled = false;
+  canvas.width = Math.max(1, Math.floor(img.width / size));
+  canvas.height = Math.max(1, Math.floor(img.height / size));
 
-  const scale = Math.min(s/img.width, s/img.height);
-  const w = img.width * scale;
-  const h = img.height * scale;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0,0,s,s);
-  ctx.drawImage(img,(s-w)/2,(s-h)/2,w,h);
+  document.getElementById("info").textContent =
+   "Hazır! Harita: " + canvas.width + " x " + canvas.height;
+
+  URL.revokeObjectURL(img.src);
+ };
+
+ img.src = URL.createObjectURL(file);
 }
 
-photo.onchange = e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  img.src = URL.createObjectURL(file);
-  img.onload = draw;
-};
+canvas.addEventListener("click", (event) => {
+ const rect = canvas.getBoundingClientRect();
 
-size.oninput = draw;
+ const px = Math.floor(
+  (event.clientX - rect.left) * canvas.width / rect.width
+ );
+ const py = Math.floor(
+  (event.clientY - rect.top) * canvas.height / rect.height
+ );
 
-document.getElementById("download").onclick = () => {
-  const a = document.createElement("a");
-  a.download = "emirhan-pixel.png";
-  a.href = canvas.toDataURL("image/png");
-  a.click();
-};
+ if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) return;
+
+ const data = ctx.getImageData(px, py, 1, 1).data;
+
+ const hex = "#" + [...data.slice(0,3)]
+  .map(v => v.toString(16).padStart(2,"0"))
+  .join("").toUpperCase();
+
+ document.getElementById("x").textContent = px;
+ document.getElementById("y").textContent = py;
+ document.getElementById("color").textContent = hex;
+ document.getElementById("colorBox").style.background = hex;
+});
 </script>
 
 </body>
