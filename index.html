@@ -294,6 +294,42 @@ function exportPlan(){
  link.href=URL.createObjectURL(blob);
  link.download="emirhan-pixel-listesi.txt";
  link.click();
- URL.revokeObjectURL(link.href);<button onclick="generatePlan()">⚡ Tüm pikselleri listele</button>
+ URL.revokeObjectURL(link.href);<button onclick="generatePlan()">⚡ Tüm pikselleri listele</button><h3>🔎 Piksel Ara</h3>
+<input type="number" id="searchX" placeholder="X koordinatı">
+<input type="number" id="searchY" placeholder="Y koordinatı">
+<button onclick="searchPixel()">PİKSELİ BUL</button>
+<p id="searchResult">Henüz arama yapılmadı.</pfunction searchPixel(){
+ if(!pixels.length){
+  alert("Önce fotoğraf yükle!");
+  return;
+ }
+
+ const x=Number(document.getElementById("searchX").value);
+ const y=Number(document.getElementById("searchY").value);
+
+ if(
+  document.getElementById("searchX").value==="" ||
+  document.getElementById("searchY").value==="" ||
+  !Number.isInteger(x) ||
+  !Number.isInteger(y) ||
+  x<0 || y<0 ||
+  x>=canvas.width || y>=canvas.height
+ ){
+  alert("Geçerli koordinat gir!");
+  return;
+ }
+
+ selected=y*canvas.width+x;
+
+ const color=getColor(selected);
+
+ document.getElementById("x").textContent=x;
+ document.getElementById("y").textContent=y;
+ document.getElementById("color").textContent=color;
+ document.getElementById("searchResult").textContent=
+  `Bulundu! X:${x} Y:${y} Renk:${color}`;
+
+ draw();
+}
 <button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
