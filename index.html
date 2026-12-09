@@ -17,20 +17,18 @@ canvas{image-rendering:pixelated;max-width:95%;border:2px solid white;cursor:cro
 <body>
 
 <h1>👑 EMİRHAN PIXEL MAKER</h1>
-<p>Fotoğrafını yükle ve piksel haritanı oluştur!</p>
+<p>Fotoğraf yükle ve piksel haritanı oluştur!</p>
 
 <input type="file" id="file" accept="image/*"><br>
 <label>Piksel boyutu:</label>
 <input type="number" id="size" value="20" min="1" max="100"><br>
-
 <button onclick="convert()">DÖNÜŞTÜR</button>
-<button onclick="downloadPNG()">PNG İNDİR</button><br>
-
+<button onclick="downloadPNG()">PNG İNDİR</button>
+<br>
 <label>Zoom</label>
 <input id="zoom" type="range" min="1" max="8" value="1">
 <br>
 <label><input type="checkbox" id="grid" checked> Izgara</label>
-
 <br>
 <canvas id="canvas"></canvas>
 
@@ -70,74 +68,58 @@ function convert(){
  if(!f)return alert("Önce fotoğraf seç!");
 
  const img=new Image();
-
  img.onload=()=>{
   const s=Math.max(1,Number(document.getElementById("size").value)||20);
-
   canvas.width=Math.max(1,Math.floor(img.width/s));
   canvas.height=Math.max(1,Math.floor(img.height/s));
 
   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
   pixels=Array.from(ctx.getImageData(0,0,canvas.width,canvas.height).data);
 
   completed.clear();
   selected=null;
   plan=[];
+  document.getElementById("x").textContent="-";
+  document.getElementById("y").textContent="-";
+  document.getElementById("color").textContent="-";
 
   showPlan();
-  draw();
   palette();
   progress();
-
+  draw();
   URL.revokeObjectURL(img.src);
  };
-
  img.src=URL.createObjectURL(f);
 }
 
 function draw(){
  if(!pixels.length)return;
 
- const w=canvas.width;
- const h=canvas.height;
+ const w=canvas.width,h=canvas.height;
  const data=ctx.createImageData(w,h);
-
  data.data.set(pixels);
  ctx.putImageData(data,0,0);
 
  if(document.getElementById("grid").checked && scale>=2){
   ctx.strokeStyle="rgba(0,0,0,.45)";
   ctx.lineWidth=.04;
-
   for(let x=0;x<=w;x++){
-   ctx.beginPath();
-   ctx.moveTo(x,0);
-   ctx.lineTo(x,h);
-   ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();
   }
-
   for(let y=0;y<=h;y++){
-   ctx.beginPath();
-   ctx.moveTo(0,y);
-   ctx.lineTo(w,y);
-   ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
   }
  }
 
  for(const key of completed){
-  const x=key%w;
-  const y=Math.floor(key/w);
   ctx.fillStyle="rgba(0,200,80,.55)";
-  ctx.fillRect(x,y,1,1);
+  ctx.fillRect(key%w,Math.floor(key/w),1,1);
  }
 
  if(selected!==null){
-  const x=selected%w;
-  const y=Math.floor(selected/w);
   ctx.strokeStyle="white";
   ctx.lineWidth=.12;
-  ctx.strokeRect(x,y,1,1);
+  ctx.strokeRect(selected%w,Math.floor(selected/w),1,1);
  }
 
  canvas.style.width=(w*scale*8)+"px";
@@ -161,13 +143,14 @@ canvas.addEventListener("click",e=>{
  if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;
 
  selected=y*canvas.width+x;
+ const color=getColor(selected);
 
  document.getElementById("x").textContent=x;
  document.getElementById("y").textContent=y;
- document.getElementById("color").textContent=getColor(selected);
+ document.getElementById("color").textContent=color;
 
  if(!plan.some(p=>p.x===x&&p.y===y)){
-  plan.push({x,y,color:getColor(selected)});
+  plan.push({x,y,color});
  }
 
  showPlan();
@@ -176,13 +159,8 @@ canvas.addEventListener("click",e=>{
 
 function markPixel(){
  if(selected===null)return alert("Önce piksel seç!");
-
- if(completed.has(selected)){
-  completed.delete(selected);
- }else{
-  completed.add(selected);
- }
-
+ if(completed.has(selected))completed.delete(selected);
+ else completed.add(selected);
  progress();
  draw();
 }
@@ -194,21 +172,15 @@ function progress(){
 
 function palette(){
  const counts={};
-
  for(let i=0;i<pixels.length;i+=4){
-  const hex="#"+pixels.slice(i,i+3)
-  .map(v=>v.toString(16).padStart(2,"0"))
-  .join("").toUpperCase();
-
+  const hex=getColor(i/4);
   counts[hex]=(counts[hex]||0)+1;
  }
 
  const colors=document.getElementById("colors");
  colors.innerHTML="";
 
- Object.entries(counts)
- .sort((a,b)=>b[1]-a[1])
- .slice(0,100)
+ Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,100)
  .forEach(([hex,count])=>{
   const el=document.createElement("span");
   el.className="swatch";
@@ -223,12 +195,9 @@ function palette(){
 }
 
 function showPlan(){
- document.getElementById("planCount").textContent=
- plan.length+" piksel planlandı.";
-
+ document.getElementById("planCount").textContent=plan.length+" piksel planlandı.";
  const list=document.getElementById("planList");
  list.innerHTML="";
-
  plan.forEach(p=>{
   const li=document.createElement("li");
   li.textContent=`X:${p.x} Y:${p.y} Renk:${p.color}`;
@@ -250,7 +219,6 @@ document.getElementById("grid").onchange=draw;
 
 function downloadPNG(){
  if(!pixels.length)return alert("Önce görsel yükle!");
-
  const link=document.createElement("a");
  link.download="emirhan-pixel-map.png";
  link.href=canvas.toDataURL("image/png");
