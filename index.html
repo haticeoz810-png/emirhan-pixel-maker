@@ -262,4 +262,38 @@ function exportPlan(){
  link.download="emirhan-pixel-listesi.txt";
  link.click();
  URL.revokeObjectURL(link.href);
+}function generatePlan(){
+ if(!pixels.length)return alert("Önce fotoğraf yükle!");
+
+ plan=[];
+
+ for(let y=0;y<canvas.height;y++){
+  for(let x=0;x<canvas.width;x++){
+   const index=y*canvas.width+x;
+   plan.push({
+    x:x,
+    y:y,
+    color:getColor(index)
+   });
+  }
+ }
+
+ showPlan();
+ alert(plan.length+" piksel listeye eklendi!");
+}
+
+function exportPlan(){
+ if(!plan.length)return alert("Önce piksel listesi oluştur!");
+
+ const text=plan.map(p=>
+  `X:${p.x} Y:${p.y} Renk:${p.color}`
+ ).join("\n");
+
+ const blob=new Blob([text],{type:"text/plain"});
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(blob);
+ link.download="emirhan-pixel-listesi.txt";
+ link.click();
+ URL.revokeObjectURL(link.href);<button onclick="generatePlan()">⚡ Tüm pikselleri listele</button>
+<button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
