@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emirhan Pixel Maker</title>
+<style>
+body{background:#151515;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#ffcc33}
+canvas{width:min(90vw,500px);height:auto;image-rendering:pixelated;border:3px solid #ffcc33}
+button,input{padding:10px;margin:8px;border-radius:8px}
+button{background:#ffcc33;border:0;font-weight:bold;cursor:pointer}
+#details{margin:15px;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>👑 EMİRHAN PIXEL MAKER</h1>
+<p>Fotoğrafını yükle ve piksel haritanı oluştur!</p>
+
+<input type="file" id="photo" accept="image/*">
+<br>
+<label>Piksel boyutu:</label>
+<input type="range" id="resolution" min="16" max="100" value="50">
+<p id="info">Fotoğraf bekleniyor...</p>
+<canvas id="canvas" width="50" height="50"></canvas>
+
+<div id="details">
+<p id="coordinate">Koordinat: -</p>
+<p id="color">Renk: -</p>
+<p id="progress">Tamamlanan: 0 / 0 (%0)</p>
+</div>
+
+<button id="save">PNG İNDİR</button>
+<button id="reset">İlerlemeyi sıfırla</button>
+
+<script>
+const photo=document.getElementById("photo");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const resolution=document.getElementById("resolution");
+const palette=["#FFFFFF","#000000","#E4E4E4","#888888",
+"#E50000","#FF4500","#FFA800","#FFD635",
+"#00A368","#00CC78","#7EED56","#2450A4",
+"#3690EA","#51E9F4","#811E9F","#B44AC0",
+"#FF99AA","#9C6926","#6D482F"];
+
+let img=null, pixels=[], done=new Set(), selected=null;
+
+function closest(r,g,b){
+ let best=palette[0],dist=Infinity;
+ for(const hex of palette){
+  const c=hex.match(/[A-Fa-f0-9]{2}/g).map(v=>parseInt(v,16));
+  const d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;
+  if(d<dist){dist=d;best=hex;}
+ }
+ return best;
+}
+
+function draw(){
+ if(!img)return;
+ const n=+resolution.value;
+ canvas.width=n;canvas.height=n;
+ const temp=document.createElement("canvas");
+ temp.width=n;temp.height=n;
+ const t=temp.getContext("2d");
+ const scale=Math.min(n/img.width,n/img.height);
+ const w=img.width*scale,h=img.height*scale;
+ t.fillStyle="#FFFFFF";
+ t.fillRect(0,0,n,n);
+ t.drawImage(img,(n-w)/2,(n-h)/2,w,h);
+ const data=t.getImageData(0,0,n,n).data;
+ pixels=[];
+ for(let y=0;y<n;y++){
+  for(let x=0;x<n;x++){
+   const i=(y*n+x)*4;
+   const color=closest(data[i],data[i+1],data[i+2]);
+   pixels.push({x,y,color});
+   ctx.fillStyle=color;
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+ done.clear();
+ selected=null;
+ update();
+ document.getElementById("info").textContent=n+" x "+n+" piksel";
+}
+
+function update(){
+ const total=pixels.length;
+ const count=done.size;
+ const percent=total?Math.round(count/total*100):0;
+ document.getElementById("progress").textContent=
+ "Tamamlanan: "+count+" / "+total+" (%"+percent+")";
+}
+
+canvas.onclick=e=>{
+ if(!pixels.length)return;
+ const rect=canvas.getBoundingClientRect();
+ const x=Math.floor((e.clientX-rect.left)/rect.width*canvas.width);
+ const y=Math.floor((e.clientY-rect.top)/rect.height*canvas.height);
+ if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;
+ const p=pixels[y*canvas.width+x];
+ selected=p;
+ document.getElementById("coordinate").textContent=
+ "Koordinat: X="+p.x+" Y="+p.y;
+ document.getElementById("color").textContent="Renk: "+p.color;
+ if(done.has(y*canvas.width+x))done.delete(y*canvas.width+x);
+ else done.add(y*canvas.width+x);
+ ctx.fillStyle=p.color;
+ ctx.fillRect(x,y,1,1);
+ ctx.strokeStyle="#00FFFF";
+ ctx.lineWidth=.15;
+ ctx.strokeRect(x,y,1,1);
+ update();
+};
+
+photo.onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ img=new Image();
+ img.onload=draw;
+ img.src=URL.createObjectURL(file);
+};
+resolution.oninput=draw;
+
+document.getElementById("reset").onclick=()=>{
+ done.clear();
+ draw();
+};
+
+document.getElementById("save").onclick=()=>{
+ if(!pixels.length)return alert("Önce fotoğraf yükle!");
+ const a=document.createElement("a");
+ a.download="emirhan-pixel.png";
+ a.href=canvas.toDataURL("image/png");
+ a.click();
+};
+</script>
+</body>
+</html>
