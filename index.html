@@ -401,6 +401,22 @@ function exportPlan(){
 
  document.getElementById("sortResult").textContent=
  result.length+" piksel gösteriliyor.";
+}function autoCompletePixels() {
+    if (!pixels.length) {
+        alert("Önce fotoğraf yükle!");
+        return;
+    }
+
+    completed.clear();
+
+    for (let i = 0; i < pixels.length / 4; i++) {
+        completed.add(i);
+    }
+
+    progress();
+    draw();
+
+    alert("Bütün pikseller tamamlandı!");
 }
 <button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
