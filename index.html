@@ -420,3 +420,28 @@ function exportPlan(){
 }<button onclick="autoCompletePixels()">⚡ OTOMATİK TAMAMLA</button>
 <button onclick="exportPlan()">📥 Piksel listesini indir</button>
 }
+function getNextPixel() {
+    if (!pixels.length) {
+        alert("Önce fotoğraf yükle!");
+        return;
+    }
+
+    for (let i = 0; i < pixels.length / 4; i++) {
+        if (!completed.has(i)) {
+            selected = i;
+
+            const x = i % canvas.width;
+            const y = Math.floor(i / canvas.width);
+            const color = getColor(i);
+
+            document.getElementById("x").textContent = x;
+            document.getElementById("y").textContent = y;
+            document.getElementById("color").textContent = color;
+
+            draw();
+            return;
+        }
+    }
+
+    alert("Bütün pikseller tamamlandı!");
+}<button onclick="getNextPixel()">➡️ SONRAKİ PİKSEL</button>
