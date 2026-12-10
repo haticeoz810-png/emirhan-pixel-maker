@@ -442,6 +442,90 @@ function getNextPixel() {
             return;
         }
     }
+function completeNextPixel() {
+    if (selected === null) {
+        getNextPixel();
+        return;
+    }
 
+    completed.add(selected);
+    progress();
+    draw();
+    getNextPixel();
+}<button onclick="completeNextPixel()">⚡ SONRAKİNE GEÇ</button>function createFullPixelPlan() {
+    if (!pixels.length) {
+        alert("Önce fotoğraf yükle!");
+        return;
+    }
+
+    plan = [];
+
+    for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+            const index = y * canvas.width + x;
+
+            plan.push({
+                x: x,
+                y: y,
+                color: getColor(index)
+            });
+        }
+    }
+
+    showPlan();
+
+    document.getElementById("planCount").textContent =
+        plan.length + " piksel planlandı.";
+
+    alert("Piksel planı hazır!");
+}
+
+function downloadFullPixelPlan() {
+    if (!plan.length) {
+        alert("Önce piksel planı oluştur!");
+        return;
+    }
+
+    const content = plan.map(p =>
+        `X:${p.x} Y:${p.y} RENK:${p.color}`
+    ).join("\n");
+
+    const blob = new Blob([content], {
+        type: "text/plain"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "emirhan-rplace-pixel-plan.txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function showPixelStats() {
+    if (!pixels.length) return;
+
+    const total = pixels.length / 4;
+    const done = completed.size;
+    const remaining = total - done;
+
+    alert(
+        "TOPLAM: " + total +
+        "\nTAMAMLANAN: " + done +
+        "\nKALAN: " + remaining
+    );
+}<button onclick="createFullPixelPlan()">
+📋 TÜM PİKSELLERİ PLANLA
+</button>
+
+<button onclick="downloadFullPixelPlan()">
+📥 PLANI İNDİR
+</button>
+
+<button onclick="showPixelStats()">
+📊 İSTATİSTİKLER
+</button>
     alert("Bütün pikseller tamamlandı!");
 }<button onclick="getNextPixel()">➡️ SONRAKİ PİKSEL</button>
