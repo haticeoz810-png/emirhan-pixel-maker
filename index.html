@@ -191,4 +191,26 @@ function emirhanPixel(){
       }
     });
   });
+}function emirhanKoordinatlari(){
+  const pixels = [];
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+  for(let y = 0; y < canvas.height; y++){
+    for(let x = 0; x < canvas.width; x++){
+      const i = (y * canvas.width + x) * 4;
+
+      if(
+        image.data[i] > 180 &&
+        image.data[i+1] > 130 &&
+        image.data[i+2] < 100
+      ){
+        pixels.push({x, y});
+      }
+    }
+  }
+
+  const result = pixels.map(p => `${p.x}, ${p.y}`).join("\n");
+  navigator.clipboard.writeText(result);
+
+  alert(pixels.length + " piksel koordinatı kopyalandı!");
 }
