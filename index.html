@@ -378,3 +378,53 @@ function loadProgress(){
 <button onclick="loadProgress()">KAYDI YÜKLE</button>
 </body>
 </html>
+function autoSave(){
+  localStorage.setItem("emirhanPlan", JSON.stringify({
+    selected: selected,
+    completed: [...completed]
+  }));
+}autoSave
+autoSave();
+
+function topluTarama(){
+  if(!loaded){
+    alert("Önce fotoğraf yükle!");
+    return;
+  }
+
+  selected = [];
+
+  const data = ctx.getImageData(
+    0, 0, c.width, c.height
+  );
+
+  for(let y=0; y<c.height; y++){
+    for(let x=0; x<c.width; x++){
+      const i=(y*c.width+x)*4;
+
+      const r=data.data[i];
+      const g=data.data[i+1];
+      const b=data.data[i+2];
+      const a=data.data[i+3];
+
+      if(a > 0){
+        const color="#" +
+          [r,g,b].map(v=>
+            v.toString(16).padStart(2,"0")
+          ).join("").toUpperCase();
+
+        selected.push({x,y,color});
+      }
+    }
+  }
+
+  completed.clear();
+  showList();
+  updateProgress();
+
+  info.textContent =
+    selected.length+" piksel otomatik tarandı!";
+}
+<button onclick="topluTarama()">
+TOPLU PİKSEL TARAMA
+</button>
