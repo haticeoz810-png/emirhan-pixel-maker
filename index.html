@@ -231,6 +231,43 @@ function pikselSayisi(){
   document.getElementById("sayac").innerText =
     "Altın piksel sayısı: " + sayac;
 }<p id="sayac">Altın piksel sayısı: 0</p>
-<button onclick="pikselSayisi()">PİKSEL SAY</button>
+<button onclick="pikselSayisi()">PİKSEL SAY</button><div style="background:#292929;padding:15px;margin:15px auto;max-width:400px;border-radius:10px">
+  <h3>EMIRHAN İLERLEME</h3>
+
+  <p id="ilerlemeYazi">0 / 100 piksel</p>
+
+  <div style="background:#555;height:18px;border-radius:10px;overflow:hidden">
+    <div id="ilerlemeCubugu"
+      style="background:#00e5ff;width:0%;height:100%">
+    </div>
+  </div>
+
+  <button onclick="ilerlemeArttir()">1 PİKSEL TAMAMLANDI</button>
+  <button onclick="ilerlemeSifirla()">SIFIRLA</button>
+</div>let tamamlanan = 0;
+const toplamPiksel = 100;
+
+function ilerlemeArttir(){
+  if(tamamlanan < toplamPiksel){
+    tamamlanan++;
+  }
+
+  ilerlemeGuncelle();
+}
+
+function ilerlemeSifirla(){
+  tamamlanan = 0;
+  ilerlemeGuncelle();
+}
+
+function ilerlemeGuncelle(){
+  const yuzde = (tamamlanan / toplamPiksel) * 100;
+
+  document.getElementById("ilerlemeYazi").innerText =
+    tamamlanan + " / " + toplamPiksel + " piksel";
+
+  document.getElementById("ilerlemeCubugu").style.width =
+    yuzde + "%";
+}
   alert(pixels.length + " piksel koordinatı kopyalandı!");
 }
