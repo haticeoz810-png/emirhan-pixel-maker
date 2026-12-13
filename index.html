@@ -204,3 +204,37 @@ info.textContent="Temizlendi!";
 
 </html>
 
+
+<h2>EMIRHAN YAZI OLUŞTURUCU</h2>
+<button onclick="writeEmirhan()">EMIRHAN YAZ</button>
+
+<script>
+function writeEmirhan(){
+const letters={
+E:["111","100","110","100","111"],
+M:["10001","11011","10101","10101","10101"],
+I:["111","010","010","010","111"],
+R:["110","101","110","101","101"],
+H:["101","101","111","101","101"],
+A:["010","101","111","101","101"],
+N:["1001","1101","1011","1001","1001"]
+};
+
+ctx.clearRect(0,0,300,200);
+let x=5,y=65,size=3;
+
+"EMIRHAN".split("").forEach(ch=>{
+letters[ch].forEach((row,ry)=>{
+[...row].forEach((v,rx)=>{
+if(v==="1"){
+ctx.fillStyle="#00e5ff";
+ctx.fillRect(x+rx*size,y+ry*size,size,size);
+}
+});
+});
+x+=18;
+});
+info.textContent="EMIRHAN yazısı oluşturuldu!";
+}
+</script>
+</body>
