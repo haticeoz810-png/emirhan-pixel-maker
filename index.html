@@ -1,1 +1,52 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMIRHAN PIXEL BOT</title>
+<style>
+body{background:#111;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#00e5ff}
+canvas{max-width:100%;border:2px solid #00e5ff;image-rendering:pixelated}
+button{padding:12px;margin:6px;background:#00e5ff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+input{padding:10px;margin:8px}
+</style>
+</head>
+<body>
+<h1>EMIRHAN PIXEL BOT</h1>
+<p>Pixel Tasarım Planlayıcısı</p>
+<input type="file" id="file" accept="image/*">
+<br>
+<button onclick="draw()">PİKSELLEŞTİR</button>
+<button onclick="clearCanvas()">TEMİZLE</button>
+<br><br>
+<canvas id="canvas" width="300" height="200"></canvas>
+<p id="status">Sistem hazır!</p>
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let img=new Image();
+
+document.getElementById("file").onchange=e=>{
+const f=e.target.files[0];
+if(f) img.src=URL.createObjectURL(f);
+};
+
+function draw(){
+if(!img.src)return alert("Önce fotoğraf seç!");
+ctx.clearRect(0,0,300,200);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(img,0,0,30,20);
+ctx.drawImage(canvas,0,0,30,20,0,0,300,200);
+document.getElementById("status").textContent="Piksel haritası hazır!";
+}
+
+function clearCanvas(){
+ctx.clearRect(0,0,300,200);
+document.getElementById("status").textContent="Temizlendi!";
+}
+</script>
+</body>
+</html>
+
