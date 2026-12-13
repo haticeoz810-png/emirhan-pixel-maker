@@ -211,6 +211,26 @@ function emirhanPixel(){
 
   const result = pixels.map(p => `${p.x}, ${p.y}`).join("\n");
   navigator.clipboard.writeText(result);
+function pikselSayisi(){
+  const image = ctx.getImageData(
+    0, 0, canvas.width, canvas.height
+  );
 
+  let sayac = 0;
+
+  for(let i = 0; i < image.data.length; i += 4){
+    const r = image.data[i];
+    const g = image.data[i+1];
+    const b = image.data[i+2];
+
+    if(r > 180 && g > 130 && b < 100){
+      sayac++;
+    }
+  }
+
+  document.getElementById("sayac").innerText =
+    "Altın piksel sayısı: " + sayac;
+}<p id="sayac">Altın piksel sayısı: 0</p>
+<button onclick="pikselSayisi()">PİKSEL SAY</button>
   alert(pixels.length + " piksel koordinatı kopyalandı!");
 }
