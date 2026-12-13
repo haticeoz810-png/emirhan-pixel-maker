@@ -7,32 +7,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EMIRHAN PIXEL BOT</title>
 <style>
-body{
-background:#111;color:white;text-align:center;
-font-family:Arial;padding:15px
+body {
+  background:#111;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+  padding:15px;
 }
-h1{color:#00e5ff}
-canvas{
-width:300px;max-width:95%;
-height:auto;border:2px solid #00e5ff;
-image-rendering:pixelated;cursor:crosshair
+h1 { color:#00e5ff; }
+canvas {
+  width:300px;
+  max-width:95%;
+  height:auto;
+  border:2px solid #00e5ff;
+  image-rendering:pixelated;
+  cursor:crosshair;
 }
-button{
-padding:12px;margin:6px;
-background:#00d9ef;border:0;border-radius:7px;
-font-weight:bold;cursor:pointer
+button {
+  padding:11px;
+  margin:5px;
+  background:#00d9ef;
+  border:0;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
 }
-#list{max-width:400px;margin:auto}
-.item{background:#292929;padding:8px;margin:5px}
+.panel {
+  background:#292929;
+  padding:15px;
+  margin:15px auto;
+  max-width:500px;
+  border-radius:10px;
+}
+.item {
+  background:#383838;
+  padding:8px;
+  margin:5px;
+  border-radius:5px;
+}
+pre {
+  white-space:pre-wrap;
+  text-align:left;
+  max-height:180px;
+  overflow:auto;
+}
+#progress {
+  background:#555;
+  height:18px;
+  border-radius:10px;
+  overflow:hidden;
+}
+#bar {
+  background:#00e5ff;
+  height:100%;
+  width:0%;
+}
 </style>
 </head>
+
 <body>
 
 <h1>👑 EMIRHAN PIXEL BOT</h1>
-<p>r/Place Piksel Tasarım Aracı</p>
+<p>r/Place Piksel Yardımcısı</p>
 
 <input type="file" id="file" accept="image/*">
 <br>
+
 <button onclick="pixel()">PİKSELLEŞTİR</button>
 <button onclick="writeEmirhan()">EMIRHAN YAZ</button>
 <button onclick="clearAll()">TEMİZLE</button>
@@ -43,297 +83,271 @@ font-weight:bold;cursor:pointer
 <canvas id="c" width="184" height="328"></canvas>
 
 <h3 id="info">Sistem hazır!</h3>
-<h2>Piksel Planı</h2>
+
+<div class="panel">
+<h2>📍 Piksel Planı</h2>
+<p>Tuvale tıklayarak koordinat ve renk seç.</p>
 <div id="list"></div>
+</div>
+
+<div class="panel">
+<h2>🤖 Sıradaki Piksel</h2>
+<h3 id="next">Henüz piksel seçilmedi.</h3>
+<p id="nextColor">Renk: -</p>
+<button onclick="nextPixel()">SIRADAKİ PİKSEL</button>
+<button onclick="markDone()">TAMAMLANDI</button>
+</div>
+
+<div class="panel">
+<h2>📊 İlerleme</h2>
+<p id="progressText">0 / 0 piksel</p>
+<div id="progress">
+<div id="bar"></div>
+</div>
+<button onclick="resetProgress()">İLERLEMEYİ SIFIRLA</button>
+</div>
+
+<div class="panel">
+<h2>🎨 Renk ve Koordinatlar</h2>
+<button onclick="colorCheck()">RENKLERİ KONTROL ET</button>
+<pre id="colorList">Henüz kontrol edilmedi.</pre>
+</div>
 
 <script>
-const c=document.getElementById("c");
-const ctx=c.getContext("2d");
-const info=document.getElementById("info");
-const list=document.getElementById("list");
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+const info = document.getElementById("info");
+const list = document.getElementById("list");
 
-let img=new Image();
-let loaded=false;
-let selected=[];
-let currentColor="";
+let img = new Image();
+let loaded = false;
+let selected = [];
+let completed = new Set();
+let currentIndex = -1;
 
-document.getElementById("file").onchange=e=>{
-const f=e.target.files[0];
-if(!f)return;
+document.getElementById("file").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
 
-img.onload=()=>{
-loaded=true;
-ctx.clearRect(0,0,184,328);
-ctx.imageSmoothingEnabled=false;
-ctx.drawImage(img,0,0,184,328);
-info.textContent="Fotoğraf yüklendi!";
-};
-img.src=URL.createObjectURL(f);
-};
+  img.onload = () => {
+    loaded = true;
+    pixel();
+    info.textContent = "Fotoğraf yüklendi!";
+  };
 
-function pixel(){
-if(!loaded)return alert("Önce fotoğraf seç!");
-
-ctx.imageSmoothingEnabled=false;
-ctx.drawImage(img,0,0,184,328);
-info.textContent="Piksel haritası hazır!";
-}
-
-function writeEmirhan(){
-if(!loaded)return alert("Önce fotoğraf seç!");
-
-pixel();
-
-ctx.textAlign="center";
-ctx.textBaseline="middle";
-ctx.font="bold 17px monospace";
-ctx.lineWidth=2;
-ctx.strokeStyle="#000";
-ctx.fillStyle="#FFD700";
-
-ctx.strokeText("EMIRHAN",92,48);
-ctx.fillText("EMIRHAN",92,48);
-
-info.textContent="EMIRHAN yazısı eklendi!";
-}
-
-c.onclick=e=>{
-if(!loaded)return;
-
-const r=c.getBoundingClientRect();
-const x=Math.floor((e.clientX-r.left)*184/r.width);
-const y=Math.floor((e.clientY-r.top)*328/r.height);
-
-const d=ctx.getImageData(x,y,1,1).data;
-currentColor="#"+[...d].slice(0,3)
-.map(v=>v.toString(16).padStart(2,"0"))
-.join("").toUpperCase();
-
-info.textContent=`X:${x} Y:${y} Renk:${currentColor}`;
-
-if(!selected.some(p=>p.x===x&&p.y===y)){
-selected.push({x,y,color:currentColor});
-showList();
-}
+  img.src = URL.createObjectURL(f);
 };
 
-function showList(){
-list.innerHTML="";
-selected.forEach(p=>{
-const div=document.createElement("div");
-div.className="item";
-div.textContent=`X:${p.x} Y:${p.y} ${p.color}`;
-list.appendChild(div);
-});
+function pixel() {
+  if (!loaded) {
+    alert("Önce fotoğraf seç!");
+    return;
+  }
+
+  ctx.clearRect(0,0,184,328);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img,0,0,184,328);
+
+  info.textContent = "Piksel haritası hazır!";
 }
 
-function exportPlan(){
-const blob=new Blob(
-[JSON.stringify(selected,null,2)],
-{type:"application/json"}
-);
-const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="emirhan-piksel-plani.json";
-a.click();
-URL.revokeObjectURL(a.href);
-}
+const letters = {
+ E:["11111","10000","11110","10000","10000","10000","11111"],
+ M:["10001","11011","10101","10101","10001","10001","10001"],
+ I:["11111","00100","00100","00100","00100","00100","11111"],
+ R:["11110","10001","10001","11110","10100","10010","10001"],
+ H:["10001","10001","10001","11111","10001","10001","10001"],
+ A:["01110","10001","10001","11111","10001","10001","10001"],
+ N:["10001","11001","10101","10011","10001","10001","10001"]
+};
 
-function clearAll(){
-ctx.clearRect(0,0,184,328);
-selected=[];
-currentColor="";
-list.innerHTML="";
-loaded=false;
-img=new Image();
-info.textContent="Temizlendi!";
-}
-</script>
-</body>
-</html>
-function emirhanPixel(){
-  ctx.fillStyle = "#FFD700";
-  ctx.font = "bold 5px monospace";
-  ctx.textAlign = "center";
+function writeEmirhan() {
+  if (!loaded) {
+    alert("Önce fotoğraf seç!");
+    return;
+  }
 
-  const text = "EMIRHAN";
-  const x = 92;
-  const y = 48;
-
-  ctx.fillText(text, x, y);
-}function writeEmirhan(){
   pixel();
 
-  const letters = [
-    "1110111 1110111 1111111 1000001 1111111 1000001 1110111",
-    "1000100 1000100 1000001 1000001 1000000 1100011 1000100",
-    "1110100 1110111 1111111 1000001 1111110 1010101 1110100",
-    "1000100 1000100 1000001 1000001 1000000 1001001 1000100",
-    "1000100 1110111 1000001 1111111 1111111 1000001 1110111"
-  ];
-
+  const word = "EMIRHAN";
   const size = 3;
-  const startX = 40;
+  const gap = 1;
+  const startX = 30;
   const startY = 35;
 
   ctx.fillStyle = "#FFD700";
 
-  letters.forEach((line, y) => {
-    const chars = line.replaceAll(" ", "");
-    [...chars].forEach((pixel, x) => {
-      if(pixel === "1"){
-        ctx.fillRect(
-          startX + x * size,
-          startY + y * size,
-          size,
-          size
-        );
-      }
+  [...word].forEach((letter,index) => {
+    letters[letter].forEach((line,y) => {
+      [...line].forEach((v,x) => {
+        if (v === "1") {
+          ctx.fillRect(
+            startX + index * 6 * size + x * size,
+            startY + y * size,
+            size,
+            size
+          );
+        }
+      });
     });
   });
-}function emirhanKoordinatlari(){
-  const pixels = [];
-  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-  for(let y = 0; y < canvas.height; y++){
-    for(let x = 0; x < canvas.width; x++){
-      const i = (y * canvas.width + x) * 4;
+  info.textContent = "EMIRHAN piksel yazısı hazır!";
+}
 
-      if(
-        image.data[i] > 180 &&
-        image.data[i+1] > 130 &&
-        image.data[i+2] < 100
-      ){
-        pixels.push({x, y});
-      }
-    }
+c.onclick = e => {
+  if (!loaded) return;
+
+  const r = c.getBoundingClientRect();
+  const x = Math.floor((e.clientX-r.left)*184/r.width);
+  const y = Math.floor((e.clientY-r.top)*328/r.height);
+
+  const d = ctx.getImageData(x,y,1,1).data;
+  const color = "#" + [...d].slice(0,3)
+    .map(v=>v.toString(16).padStart(2,"0"))
+    .join("").toUpperCase();
+
+  info.textContent = `X:${x} Y:${y} Renk:${color}`;
+
+  if (!selected.some(p=>p.x===x && p.y===y)) {
+    selected.push({x,y,color});
+    showList();
+    updateProgress();
   }
+};
 
-  const result = pixels.map(p => `${p.x}, ${p.y}`).join("\n");
-  navigator.clipboard.writeText(result);
-function pikselSayisi(){
-  const image = ctx.getImageData(
-    0, 0, canvas.width, canvas.height
+function showList() {
+  list.innerHTML = "";
+
+  selected.forEach((p,i) => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    div.textContent =
+      `${i+1}. X:${p.x} Y:${p.y} ${p.color}` +
+      (completed.has(`${p.x},${p.y}`) ? " ✓ TAMAM" : "");
+
+    list.appendChild(div);
+  });
+}
+
+function nextPixel() {
+  const index = selected.findIndex(
+    p => !completed.has(`${p.x},${p.y}`)
   );
 
-  let sayac = 0;
-
-  for(let i = 0; i < image.data.length; i += 4){
-    const r = image.data[i];
-    const g = image.data[i+1];
-    const b = image.data[i+2];
-
-    if(r > 180 && g > 130 && b < 100){
-      sayac++;
-    }
-  }
-
-  document.getElementById("sayac").innerText =
-    "Altın piksel sayısı: " + sayac;
-}<p id="sayac">Altın piksel sayısı: 0</p>
-<button onclick="pikselSayisi()">PİKSEL SAY</button><div style="background:#292929;padding:15px;margin:15px auto;max-width:400px;border-radius:10px">
-  <h3>EMIRHAN İLERLEME</h3>
-
-  <p id="ilerlemeYazi">0 / 100 piksel</p>
-
-  <div style="background:#555;height:18px;border-radius:10px;overflow:hidden">
-    <div id="ilerlemeCubugu"
-      style="background:#00e5ff;width:0%;height:100%">
-    </div>
-  </div>
-
-  <button onclick="ilerlemeArttir()">1 PİKSEL TAMAMLANDI</button>
-  <button onclick="ilerlemeSifirla()">SIFIRLA</button>
-</div>let tamamlanan = 0;
-const toplamPiksel = 100;
-
-function ilerlemeArttir(){
-  if(tamamlanan < toplamPiksel){
-    tamamlanan++;
-  }
-
-  ilerlemeGuncelle();
-}
-
-function ilerlemeSifirla(){
-  tamamlanan = 0;
-  ilerlemeGuncelle();
-}
-
-function ilerlemeGuncelle(){
-  const yuzde = (tamamlanan / toplamPiksel) * 100;
-
-  document.getElementById("ilerlemeYazi").innerText =
-    tamamlanan + " / " + toplamPiksel + " piksel";
-
-  document.getElementById("ilerlemeCubugu").style.width =
-    yuzde + "%";
-}
-  alert(pixels.length + " piksel koordinatı kopyalandı!");
-}
-function renkKontrol(){
-  const image = ctx.getImageData(
-    0, 0, canvas.width, canvas.height
-  );
-
-  let liste = "";
-
-  for(let y = 0; y < canvas.height; y++){
-    for(let x = 0; x < canvas.width; x++){
-      const i = (y * canvas.width + x) * 4;
-
-      const r = image.data[i];
-      const g = image.data[i+1];
-      const b = image.data[i+2];
-
-      if(r > 180 && g > 130 && b < 100){
-        const hex = "#" +
-          [r,g,b].map(v =>
-            v.toString(16).padStart(2,"0")
-          ).join("").toUpperCase();
-
-        liste += `X:${x} Y:${y} Renk:${hex}\n`;
-      }
-    }
-  }
-
-  document.getElementById("renkListe").textContent =
-    liste || "Altın piksel bulunamadı.";
-}<div style="background:#292929;padding:15px;margin:15px auto;max-width:500px">
-  <h3>RENK VE KOORDİNAT KONTROLÜ</h3>
-  <button onclick="renkKontrol()">KONTROL ET</button>
-  <pre id="renkListe" style="white-space:pre-wrap;text-align:left;max-height:200px;overflow:auto"></pre>
-</div>
-let tamamlananPikseller = new Set();
-
-function pikselTamamla(x, y){
-  const koordinat = `${x},${y}`;
-
-  if(tamamlananPikseller.has(koordinat)){
-    alert("Bu piksel zaten tamamlandı!");
+  if (index === -1) {
+    document.getElementById("next").textContent =
+      selected.length ? "Bütün seçili pikseller tamamlandı!" :
+      "Önce tuvalden piksel seç.";
+    document.getElementById("nextColor").textContent = "Renk: -";
+    currentIndex = -1;
     return;
   }
 
-  tamamlananPikseller.add(koordinat);
-  tamamlanan = tamamlananPikseller.size;
+  currentIndex = index;
+  const p = selected[index];
 
-  ilerlemeGuncelle();
-  listeyiGuncelle();
+  document.getElementById("next").textContent =
+    `X: ${p.x} | Y: ${p.y}`;
+
+  document.getElementById("nextColor").textContent =
+    `Renk: ${p.color}`;
+
+  info.textContent = "Sıradaki piksel gösteriliyor!";
 }
 
-function listeyiGuncelle(){
-  document.getElementById("tamamlananListe").textContent =
-    [...tamamlananPikseller].join("\n") || "Henüz piksel tamamlanmadı.";
-}<div style="background:#292929;padding:15px;margin:15px auto;max-width:500px">
-  <h3>TAMAMLANAN PİKSELLER</h3>
+function markDone() {
+  if (currentIndex < 0 || !selected[currentIndex]) {
+    alert("Önce sıradaki pikseli göster!");
+    return;
+  }
 
-  <input id="pikselX" type="number" placeholder="X koordinatı">
-  <input id="pikselY" type="number" placeholder="Y koordinatı">
+  const p = selected[currentIndex];
+  completed.add(`${p.x},${p.y}`);
 
-  <button onclick="pikselTamamla(
-    Number(document.getElementById('pikselX').value),
-    Number(document.getElementById('pikselY').value)
-  )">TAMAMLANDI</button>
+  showList();
+  updateProgress();
+  nextPixel();
+}
 
-  <pre id="tamamlananListe"></pre>
-</div>
+function updateProgress() {
+  const total = selected.length;
+  const done = completed.size;
+  const percent = total ? done/total*100 : 0;
+
+  document.getElementById("progressText").textContent =
+    `${done} / ${total} piksel`;
+
+  document.getElementById("bar").style.width =
+    percent + "%";
+}
+
+function resetProgress() {
+  completed.clear();
+  currentIndex = -1;
+  showList();
+  updateProgress();
+
+  document.getElementById("next").textContent =
+    "İlerleme sıfırlandı.";
+  document.getElementById("nextColor").textContent = "Renk: -";
+}
+
+function colorCheck() {
+  if (!loaded) {
+    alert("Önce fotoğraf seç!");
+    return;
+  }
+
+  let result = "";
+
+  selected.forEach(p => {
+    result += `X:${p.x} Y:${p.y} Renk:${p.color}\n`;
+  });
+
+  document.getElementById("colorList").textContent =
+    result || "Henüz piksel seçilmedi.";
+}
+
+function exportPlan() {
+  const data = selected.map(p => ({
+    ...p,
+    completed: completed.has(`${p.x},${p.y}`)
+  }));
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "emirhan-piksel-plani.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function clearAll() {
+  ctx.clearRect(0,0,184,328);
+  selected = [];
+  completed.clear();
+  currentIndex = -1;
+  loaded = false;
+  img = new Image();
+
+  list.innerHTML = "";
+  info.textContent = "Temizlendi!";
+
+  document.getElementById("next").textContent =
+    "Henüz piksel seçilmedi.";
+  document.getElementById("nextColor").textContent = "Renk: -";
+  document.getElementById("colorList").textContent =
+    "Henüz kontrol edilmedi.";
+
+  updateProgress();
+}
+</script>
+
+</body>
+</html>
