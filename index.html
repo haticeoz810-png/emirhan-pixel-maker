@@ -271,3 +271,36 @@ function ilerlemeGuncelle(){
 }
   alert(pixels.length + " piksel koordinatı kopyalandı!");
 }
+function renkKontrol(){
+  const image = ctx.getImageData(
+    0, 0, canvas.width, canvas.height
+  );
+
+  let liste = "";
+
+  for(let y = 0; y < canvas.height; y++){
+    for(let x = 0; x < canvas.width; x++){
+      const i = (y * canvas.width + x) * 4;
+
+      const r = image.data[i];
+      const g = image.data[i+1];
+      const b = image.data[i+2];
+
+      if(r > 180 && g > 130 && b < 100){
+        const hex = "#" +
+          [r,g,b].map(v =>
+            v.toString(16).padStart(2,"0")
+          ).join("").toUpperCase();
+
+        liste += `X:${x} Y:${y} Renk:${hex}\n`;
+      }
+    }
+  }
+
+  document.getElementById("renkListe").textContent =
+    liste || "Altın piksel bulunamadı.";
+}<div style="background:#292929;padding:15px;margin:15px auto;max-width:500px">
+  <h3>RENK VE KOORDİNAT KONTROLÜ</h3>
+  <button onclick="renkKontrol()">KONTROL ET</button>
+  <pre id="renkListe" style="white-space:pre-wrap;text-align:left;max-height:200px;overflow:auto"></pre>
+</div>
