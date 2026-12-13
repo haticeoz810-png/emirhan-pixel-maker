@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,159 +7,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EMIRHAN PIXEL BOT</title>
 <style>
-body{background:#111;color:white;font-family:Arial;text-align:center;padding:20px}
+body{
+background:#111;color:white;text-align:center;
+font-family:Arial;padding:15px
+}
 h1{color:#00e5ff}
-canvas{max-width:100%;border:2px solid #00e5ff;image-rendering:pixelated}
-button{padding:12px;margin:6px;background:#00e5ff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-input{padding:10px;margin:8px}
+canvas{
+width:300px;max-width:95%;
+height:auto;border:2px solid #00e5ff;
+image-rendering:pixelated;cursor:crosshair
+}
+button{
+padding:12px;margin:6px;
+background:#00d9ef;border:0;border-radius:7px;
+font-weight:bold;cursor:pointer
+}
+#list{max-width:400px;margin:auto}
+.item{background:#292929;padding:8px;margin:5px}
 </style>
 </head>
 <body>
-<h1>EMIRHAN PIXEL BOT</h1>
-<p>Pixel Tasarım Planlayıcısı</p>
-<input type="file" id="file" accept="image/*">
-<br>
-<button onclick="draw()">PİKSELLEŞTİR</button>
-<button onclick="clearCanvas()">TEMİZLE</button>
-<br><br>
-<canvas id="canvas" width="300" height="200"></canvas>
-<p id="status">Sistem hazır!</p>
-<script>
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-let img=new Image();
 
-document.getElementById("file").onchange=e=>{
-const f=e.target.files[0];
-if(f) img.src=URL.createObjectURL(f);
-};
-
-function draw(){
-if(!img.src)return alert("Önce fotoğraf seç!");
-ctx.clearRect(0,0,300,200);
-ctx.imageSmoothingEnabled=false;
-ctx.drawImage(img,0,0,30,20);
-ctx.drawImage(canvas,0,0,30,20,0,0,300,200);
-document.getElementById("status").textContent="Piksel haritası hazır!";
-}
-
-function clearCanvas(){
-ctx.clearRect(0,0,300,200);
-document.getElementById("status").textContent="Temizlendi!";
-}
-</script>
-</body>
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<title>EMIRHAN PIXEL BOT</title>
-<style>
-body{background:#111;color:white;text-align:center;font-family:Arial}
-h1{color:#00e5ff}
-canvas{width:600px;max-width:95%;border:2px solid #00e5ff;image-rendering:pixelated;cursor:crosshair}
-button,input{padding:10px;margin:8px}
-</style>
-</head>
-<body>
 <h1>👑 EMIRHAN PIXEL BOT</h1>
+<p>r/Place Piksel Tasarım Aracı</p>
+
 <input type="file" id="file" accept="image/*">
 <br>
 <button onclick="pixel()">PİKSELLEŞTİR</button>
-<button onclick="clearCanvas()">TEMİZLE</button>
-<br><br>
-<canvas id="c" width="300" height="200"></canvas>
-<h3 id="info">Piksel seçilmedi.</h3>
-<script>
-const c=document.getElementById("c");
-const ctx=c.getContext("2d");
-let img=new Image();
-
-file.onchange=e=>{
-let f=e.target.files[0];
-if(f)img.src=URL.createObjectURL(f);
-};
-
-function pixel(){
-if(!img.src)return alert("Fotoğraf seç!");
-ctx.clearRect(0,0,300,200);
-ctx.imageSmoothingEnabled=false;
-ctx.drawImage(img,0,0,30,20);
-ctx.drawImage(c,0,0,30,20,0,0,300,200);
-info.textContent="Piksel haritası hazır!";
-}
-
-c.onclick=e=>{
-let r=c.getBoundingClientRect();
-let x=Math.floor((e.clientX-r.left)*300/r.width);
-let y=Math.floor((e.clientY-r.top)*200/r.height);
-let color=ctx.getImageData(x,y,1,1).data;
-let hex="#"+[...color].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
-info.textContent=`X: ${x} | Y: ${y} | Renk: ${hex}`;
-};
-
-function clearCanvas(){
-ctx.clearRect(0,0,300,200);
-info.textContent="Temizlendi!";
-}
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<title>EMIRHAN PIXEL BOT</title>
-<style>
-body{background:#111;color:white;text-align:center;font-family:Arial}
-h1{color:#00e5ff}
-canvas{width:600px;max-width:95%;border:2px solid #00e5ff;image-rendering:pixelated;cursor:crosshair}
-button{padding:10px;margin:6px;cursor:pointer}
-#list{max-width:500px;margin:auto;text-align:left}
-.item{background:#292929;padding:9px;margin:5px;border-radius:7px}
-</style>
-</head>
-<body>
-<h1>👑 EMIRHAN PIXEL BOT</h1>
-<input type="file" id="file" accept="image/*">
-<br>
-<button onclick="pixel()">PİKSELLEŞTİR</button>
+<button onclick="writeEmirhan()">EMIRHAN YAZ</button>
 <button onclick="clearAll()">TEMİZLE</button>
 <button onclick="exportPlan()">PLANI İNDİR</button>
+
 <br><br>
-<canvas id="c" width="300" height="200"></canvas>
+
+<canvas id="c" width="184" height="328"></canvas>
+
 <h3 id="info">Sistem hazır!</h3>
-<button onclick="copyColor()">RENGİ KOPYALA</button>
 <h2>Piksel Planı</h2>
 <div id="list"></div>
+
 <script>
 const c=document.getElementById("c");
 const ctx=c.getContext("2d");
 const info=document.getElementById("info");
 const list=document.getElementById("list");
-let img=new Image(),selected=[],currentColor="";
 
-file.onchange=e=>{
-let f=e.target.files[0];
-if(f)img.src=URL.createObjectURL(f);
+let img=new Image();
+let loaded=false;
+let selected=[];
+let currentColor="";
+
+document.getElementById("file").onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+
+img.onload=()=>{
+loaded=true;
+ctx.clearRect(0,0,184,328);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(img,0,0,184,328);
+info.textContent="Fotoğraf yüklendi!";
+};
+img.src=URL.createObjectURL(f);
 };
 
 function pixel(){
-if(!img.src)return alert("Fotoğraf seç!");
-ctx.clearRect(0,0,300,200);
+if(!loaded)return alert("Önce fotoğraf seç!");
+
 ctx.imageSmoothingEnabled=false;
-ctx.drawImage(img,0,0,30,20);
-ctx.drawImage(c,0,0,30,20,0,0,300,200);
+ctx.drawImage(img,0,0,184,328);
 info.textContent="Piksel haritası hazır!";
 }
 
+function writeEmirhan(){
+if(!loaded)return alert("Önce fotoğraf seç!");
+
+pixel();
+
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+ctx.font="bold 17px monospace";
+ctx.lineWidth=2;
+ctx.strokeStyle="#000";
+ctx.fillStyle="#FFD700";
+
+ctx.strokeText("EMIRHAN",92,48);
+ctx.fillText("EMIRHAN",92,48);
+
+info.textContent="EMIRHAN yazısı eklendi!";
+}
+
 c.onclick=e=>{
-let r=c.getBoundingClientRect();
-let x=Math.floor((e.clientX-r.left)*300/r.width);
-let y=Math.floor((e.clientY-r.top)*200/r.height);
-let d=ctx.getImageData(x,y,1,1).data;
-currentColor="#"+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+if(!loaded)return;
+
+const r=c.getBoundingClientRect();
+const x=Math.floor((e.clientX-r.left)*184/r.width);
+const y=Math.floor((e.clientY-r.top)*328/r.height);
+
+const d=ctx.getImageData(x,y,1,1).data;
+currentColor="#"+[...d].slice(0,3)
+.map(v=>v.toString(16).padStart(2,"0"))
+.join("").toUpperCase();
+
 info.textContent=`X:${x} Y:${y} Renk:${currentColor}`;
+
 if(!selected.some(p=>p.x===x&&p.y===y)){
 selected.push({x,y,color:currentColor});
 showList();
@@ -168,22 +120,19 @@ showList();
 function showList(){
 list.innerHTML="";
 selected.forEach(p=>{
-let div=document.createElement("div");
+const div=document.createElement("div");
 div.className="item";
-div.textContent=`X: ${p.x} | Y: ${p.y} | ${p.color}`;
+div.textContent=`X:${p.x} Y:${p.y} ${p.color}`;
 list.appendChild(div);
 });
 }
 
-function copyColor(){
-if(!currentColor)return alert("Önce piksel seç!");
-navigator.clipboard.writeText(currentColor);
-info.textContent="Renk kopyalandı: "+currentColor;
-}
-
 function exportPlan(){
-let blob=new Blob([JSON.stringify(selected,null,2)],{type:"application/json"});
-let a=document.createElement("a");
+const blob=new Blob(
+[JSON.stringify(selected,null,2)],
+{type:"application/json"}
+);
+const a=document.createElement("a");
 a.href=URL.createObjectURL(blob);
 a.download="emirhan-piksel-plani.json";
 a.click();
@@ -191,50 +140,14 @@ URL.revokeObjectURL(a.href);
 }
 
 function clearAll(){
-ctx.clearRect(0,0,300,200);
+ctx.clearRect(0,0,184,328);
 selected=[];
 currentColor="";
 list.innerHTML="";
+loaded=false;
+img=new Image();
 info.textContent="Temizlendi!";
 }
 </script>
 </body>
 </html>
-
-
-</html>
-
-
-<h2>EMIRHAN YAZI OLUŞTURUCU</h2>
-<button onclick="writeEmirhan()">EMIRHAN YAZ</button>
-
-<script>
-function writeEmirhan(){
-const letters={
-E:["111","100","110","100","111"],
-M:["10001","11011","10101","10101","10101"],
-I:["111","010","010","010","111"],
-R:["110","101","110","101","101"],
-H:["101","101","111","101","101"],
-A:["010","101","111","101","101"],
-N:["1001","1101","1011","1001","1001"]
-};
-
-ctx.clearRect(0,0,300,200);
-let x=5,y=65,size=3;
-
-"EMIRHAN".split("").forEach(ch=>{
-letters[ch].forEach((row,ry)=>{
-[...row].forEach((v,rx)=>{
-if(v==="1"){
-ctx.fillStyle="#00e5ff";
-ctx.fillRect(x+rx*size,y+ry*size,size,size);
-}
-});
-});
-x+=18;
-});
-info.textContent="EMIRHAN yazısı oluşturuldu!";
-}
-</script>
-</body>
