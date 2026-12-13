@@ -104,6 +104,103 @@ info.textContent="Temizlendi!";
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>EMIRHAN PIXEL BOT</title>
+<style>
+body{background:#111;color:white;text-align:center;font-family:Arial}
+h1{color:#00e5ff}
+canvas{width:600px;max-width:95%;border:2px solid #00e5ff;image-rendering:pixelated;cursor:crosshair}
+button{padding:10px;margin:6px;cursor:pointer}
+#list{max-width:500px;margin:auto;text-align:left}
+.item{background:#292929;padding:9px;margin:5px;border-radius:7px}
+</style>
+</head>
+<body>
+<h1>👑 EMIRHAN PIXEL BOT</h1>
+<input type="file" id="file" accept="image/*">
+<br>
+<button onclick="pixel()">PİKSELLEŞTİR</button>
+<button onclick="clearAll()">TEMİZLE</button>
+<button onclick="exportPlan()">PLANI İNDİR</button>
+<br><br>
+<canvas id="c" width="300" height="200"></canvas>
+<h3 id="info">Sistem hazır!</h3>
+<button onclick="copyColor()">RENGİ KOPYALA</button>
+<h2>Piksel Planı</h2>
+<div id="list"></div>
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+const info=document.getElementById("info");
+const list=document.getElementById("list");
+let img=new Image(),selected=[],currentColor="";
+
+file.onchange=e=>{
+let f=e.target.files[0];
+if(f)img.src=URL.createObjectURL(f);
+};
+
+function pixel(){
+if(!img.src)return alert("Fotoğraf seç!");
+ctx.clearRect(0,0,300,200);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(img,0,0,30,20);
+ctx.drawImage(c,0,0,30,20,0,0,300,200);
+info.textContent="Piksel haritası hazır!";
+}
+
+c.onclick=e=>{
+let r=c.getBoundingClientRect();
+let x=Math.floor((e.clientX-r.left)*300/r.width);
+let y=Math.floor((e.clientY-r.top)*200/r.height);
+let d=ctx.getImageData(x,y,1,1).data;
+currentColor="#"+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+info.textContent=`X:${x} Y:${y} Renk:${currentColor}`;
+if(!selected.some(p=>p.x===x&&p.y===y)){
+selected.push({x,y,color:currentColor});
+showList();
+}
+};
+
+function showList(){
+list.innerHTML="";
+selected.forEach(p=>{
+let div=document.createElement("div");
+div.className="item";
+div.textContent=`X: ${p.x} | Y: ${p.y} | ${p.color}`;
+list.appendChild(div);
+});
+}
+
+function copyColor(){
+if(!currentColor)return alert("Önce piksel seç!");
+navigator.clipboard.writeText(currentColor);
+info.textContent="Renk kopyalandı: "+currentColor;
+}
+
+function exportPlan(){
+let blob=new Blob([JSON.stringify(selected,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="emirhan-piksel-plani.json";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function clearAll(){
+ctx.clearRect(0,0,300,200);
+selected=[];
+currentColor="";
+list.innerHTML="";
+info.textContent="Temizlendi!";
+}
+</script>
+</body>
+</html>
+
 
 </html>
 
