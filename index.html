@@ -425,6 +425,33 @@ function topluTarama(){
   info.textContent =
     selected.length+" piksel otomatik tarandı!";
 }
-<button onclick="topluTarama()">
+<button onclick="topluTarama()">function renkGrupla(){
+  const gruplar = {};
+
+  selected.forEach(p => {
+    if(!gruplar[p.color]){
+      gruplar[p.color] = 0;
+    }
+    gruplar[p.color]++;
+  });
+
+  const alan = document.getElementById("renkGruplari");
+  alan.innerHTML = "";
+
+  Object.entries(gruplar).forEach(([renk,sayi]) => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    div.innerHTML =
+      `<span style="display:inline-block;background:${renk};width:15px;height:15px"></span>
+      ${renk} : ${sayi} piksel`;
+
+    alan.appendChild(div);
+  });
+}<div class="panel">
+  <h2>🎨 RENK GRUPLARI</h2>
+  <button onclick="renkGrupla()">RENKLERİ GRUPLA</button>
+  <div id="renkGruplari"></div>
+</div>
 TOPLU PİKSEL TARAMA
 </button>
