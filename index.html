@@ -304,3 +304,36 @@ function renkKontrol(){
   <button onclick="renkKontrol()">KONTROL ET</button>
   <pre id="renkListe" style="white-space:pre-wrap;text-align:left;max-height:200px;overflow:auto"></pre>
 </div>
+let tamamlananPikseller = new Set();
+
+function pikselTamamla(x, y){
+  const koordinat = `${x},${y}`;
+
+  if(tamamlananPikseller.has(koordinat)){
+    alert("Bu piksel zaten tamamlandı!");
+    return;
+  }
+
+  tamamlananPikseller.add(koordinat);
+  tamamlanan = tamamlananPikseller.size;
+
+  ilerlemeGuncelle();
+  listeyiGuncelle();
+}
+
+function listeyiGuncelle(){
+  document.getElementById("tamamlananListe").textContent =
+    [...tamamlananPikseller].join("\n") || "Henüz piksel tamamlanmadı.";
+}<div style="background:#292929;padding:15px;margin:15px auto;max-width:500px">
+  <h3>TAMAMLANAN PİKSELLER</h3>
+
+  <input id="pikselX" type="number" placeholder="X koordinatı">
+  <input id="pikselY" type="number" placeholder="Y koordinatı">
+
+  <button onclick="pikselTamamla(
+    Number(document.getElementById('pikselX').value),
+    Number(document.getElementById('pikselY').value)
+  )">TAMAMLANDI</button>
+
+  <pre id="tamamlananListe"></pre>
+</div>
