@@ -48,5 +48,62 @@ document.getElementById("status").textContent="Temizlendi!";
 }
 </script>
 </body>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>EMIRHAN PIXEL BOT</title>
+<style>
+body{background:#111;color:white;text-align:center;font-family:Arial}
+h1{color:#00e5ff}
+canvas{width:600px;max-width:95%;border:2px solid #00e5ff;image-rendering:pixelated;cursor:crosshair}
+button,input{padding:10px;margin:8px}
+</style>
+</head>
+<body>
+<h1>👑 EMIRHAN PIXEL BOT</h1>
+<input type="file" id="file" accept="image/*">
+<br>
+<button onclick="pixel()">PİKSELLEŞTİR</button>
+<button onclick="clearCanvas()">TEMİZLE</button>
+<br><br>
+<canvas id="c" width="300" height="200"></canvas>
+<h3 id="info">Piksel seçilmedi.</h3>
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+let img=new Image();
+
+file.onchange=e=>{
+let f=e.target.files[0];
+if(f)img.src=URL.createObjectURL(f);
+};
+
+function pixel(){
+if(!img.src)return alert("Fotoğraf seç!");
+ctx.clearRect(0,0,300,200);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(img,0,0,30,20);
+ctx.drawImage(c,0,0,30,20,0,0,300,200);
+info.textContent="Piksel haritası hazır!";
+}
+
+c.onclick=e=>{
+let r=c.getBoundingClientRect();
+let x=Math.floor((e.clientX-r.left)*300/r.width);
+let y=Math.floor((e.clientY-r.top)*200/r.height);
+let color=ctx.getImageData(x,y,1,1).data;
+let hex="#"+[...color].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+info.textContent=`X: ${x} | Y: ${y} | Renk: ${hex}`;
+};
+
+function clearCanvas(){
+ctx.clearRect(0,0,300,200);
+info.textContent="Temizlendi!";
+}
+</script>
+</body>
+</html>
+
 </html>
 
