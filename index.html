@@ -348,6 +348,33 @@ function clearAll() {
   updateProgress();
 }
 </script>
+function saveProgress(){
+  localStorage.setItem("emirhanPlan", JSON.stringify({
+    selected,
+    completed: [...completed]
+  }));
 
+  info.textContent = "Plan kaydedildi! 💾";
+}
+
+function loadProgress(){
+  const saved = localStorage.getItem("emirhanPlan");
+
+  if(!saved){
+    alert("Kayıt bulunamadı!");
+    return;
+  }
+
+  const data = JSON.parse(saved);
+
+  selected = data.selected || [];
+  completed = new Set(data.completed || []);
+
+  showList();
+  updateProgress();
+
+  info.textContent = "Kayıt yüklendi!";
+}<button onclick="saveProgress()">KAYDET 💾</button>
+<button onclick="loadProgress()">KAYDI YÜKLE</button>
 </body>
 </html>
