@@ -1,1 +1,280 @@
 
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMIRHAN PIXEL BOT V2</title>
+<style>
+body{background:#111;color:white;text-align:center;font-family:Arial;padding:15px}
+h1{color:#00e5ff}
+canvas{width:300px;max-width:95%;border:2px solid #00e5ff;image-rendering:pixelated;cursor:crosshair}
+button{padding:10px;margin:5px;background:#00d9ef;border:0;border-radius:7px;font-weight:bold}
+.panel{background:#292929;padding:15px;margin:15px auto;max-width:500px;border-radius:10px}
+.item{background:#383838;padding:8px;margin:5px;border-radius:5px}
+pre{text-align:left;white-space:pre-wrap;max-height:180px;overflow:auto}
+#progress{background:#555;height:18px;border-radius:10px;overflow:hidden}
+#bar{background:#00e5ff;height:100%;width:0%}
+</style>
+</head>
+<body>
+
+<h1>👑 EMIRHAN PIXEL BOT V2</h1>
+<p>Gelişmiş Piksel Planlayıcı</p>
+
+<input type="file" id="file" accept="image/*"><br>
+
+<button onclick="pixel()">PİKSELLEŞTİR</button>
+<button onclick="writeEmirhan()">EMIRHAN YAZ</button>
+<button onclick="topluTarama()">TOPLU TARAMA</button>
+<button onclick="clearAll()">TEMİZLE</button>
+
+<br><br>
+<canvas id="c" width="184" height="328"></canvas>
+<h3 id="info">Sistem hazır!</h3>
+
+<div class="panel">
+<h2>📍 Piksel Planı</h2>
+<div id="list"></div>
+</div>
+
+<div class="panel">
+<h2>🤖 Sıradaki Piksel</h2>
+<h3 id="next">Henüz seçilmedi.</h3>
+<p id="nextColor">Renk: -</p>
+<button onclick="nextPixel()">SIRADAKİ</button>
+<button onclick="markDone()">TAMAMLANDI</button>
+</div>
+
+<div class="panel">
+<h2>📊 İlerleme</h2>
+<p id="progressText">0 / 0</p>
+<div id="progress"><div id="bar"></div></div>
+<button onclick="resetProgress()">SIFIRLA</button>
+</div>
+
+<div class="panel">
+<h2>🎨 Renk Grupları</h2>
+<button onclick="renkGrupla()">RENKLERİ GRUPLA</button>
+<div id="renkGruplari"></div>
+</div>
+
+<div class="panel">
+<h2>💾 Kayıt Sistemi</h2>
+<button onclick="saveProgress()">KAYDET</button>
+<button onclick="loadProgress()">KAYDI YÜKLE</button>
+<button onclick="exportPlan()">PLANI İNDİR</button>
+</div>
+
+<div class="panel">
+<h2>🎨 Renk ve Koordinatlar</h2>
+<button onclick="colorCheck()">KONTROL ET</button>
+<pre id="colorList">Henüz kontrol edilmedi.</pre>
+</div>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+const info=document.getElementById("info");
+const list=document.getElementById("list");
+
+let img=new Image();
+let loaded=false;
+let selected=[];
+let completed=new Set();
+let currentIndex=-1;
+
+document.getElementById("file").onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+img.onload=()=>{
+loaded=true;
+pixel();
+info.textContent="Fotoğraf yüklendi!";
+};
+img.src=URL.createObjectURL(f);
+};
+
+function pixel(){
+if(!loaded)return alert("Önce fotoğraf seç!");
+ctx.clearRect(0,0,184,328);
+ctx.imageSmoothingEnabled=false;
+ctx.drawImage(img,0,0,184,328);
+info.textContent="Piksel haritası hazır!";
+}
+
+const letters={
+E:["11111","10000","11110","10000","10000","10000","11111"],
+M:["10001","11011","10101","10101","10001","10001","10001"],
+I:["11111","00100","00100","00100","00100","00100","11111"],
+R:["11110","10001","10001","11110","10100","10010","10001"],
+H:["10001","10001","10001","11111","10001","10001","10001"],
+A:["01110","10001","10001","11111","10001","10001","10001"],
+N:["10001","11001","10101","10011","10001","10001","10001"]
+};
+
+function writeEmirhan(){
+if(!loaded)return alert("Önce fotoğraf seç!");
+pixel();
+ctx.fillStyle="#FFD700";
+const word="EMIRHAN",size=2,startX=10,startY=150;
+[...word].forEach((letter,i)=>{
+letters[letter].forEach((line,y)=>{
+[...line].forEach((v,x)=>{
+if(v==="1")ctx.fillRect(startX+i*12+x*size,startY+y*size,size,size);
+});
+});
+});
+info.textContent="EMIRHAN yazıldı!";
+}
+
+c.onclick=e=>{
+if(!loaded)return;
+const r=c.getBoundingClientRect();
+const x=Math.floor((e.clientX-r.left)*184/r.width);
+const y=Math.floor((e.clientY-r.top)*328/r.height);
+const d=ctx.getImageData(x,y,1,1).data;
+const color="#"+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+info.textContent=`X:${x} Y:${y} ${color}`;
+if(!selected.some(p=>p.x===x&&p.y===y)){
+selected.push({x,y,color});
+showList();
+updateProgress();
+autoSave();
+}
+};
+
+function showList(){
+list.innerHTML="";
+selected.forEach((p,i)=>{
+const div=document.createElement("div");
+div.className="item";
+div.textContent=`${i+1}. X:${p.x} Y:${p.y} ${p.color}`+(completed.has(`${p.x},${p.y}`)?" ✓":"");
+list.appendChild(div);
+});
+}
+
+function nextPixel(){
+const index=selected.findIndex(p=>!completed.has(`${p.x},${p.y}`));
+if(index===-1){
+document.getElementById("next").textContent=selected.length?"Hepsi tamamlandı!":"Önce piksel seç!";
+return;
+}
+currentIndex=index;
+const p=selected[index];
+document.getElementById("next").textContent=`X:${p.x} Y:${p.y}`;
+document.getElementById("nextColor").textContent="Renk: "+p.color;
+}
+
+function markDone(){
+if(currentIndex<0)return alert("Önce sıradaki pikseli göster!");
+const p=selected[currentIndex];
+completed.add(`${p.x},${p.y}`);
+showList();
+updateProgress();
+autoSave();
+nextPixel();
+}
+
+function updateProgress(){
+const done=completed.size,total=selected.length;
+document.getElementById("progressText").textContent=`${done} / ${total} piksel`;
+document.getElementById("bar").style.width=(total?done/total*100:0)+"%";
+}
+
+function resetProgress(){
+completed.clear();
+currentIndex=-1;
+showList();
+updateProgress();
+autoSave();
+}
+
+function topluTarama(){
+if(!loaded)return alert("Önce fotoğraf yükle!");
+selected=[];
+completed.clear();
+const data=ctx.getImageData(0,0,c.width,c.height);
+for(let y=0;y<c.height;y++){
+for(let x=0;x<c.width;x++){
+const i=(y*c.width+x)*4;
+if(data.data[i+3]>0){
+const color="#"+[data.data[i],data.data[i+1],data.data[i+2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+selected.push({x,y,color});
+}
+}
+}
+showList();
+updateProgress();
+autoSave();
+info.textContent=selected.length+" piksel tarandı!";
+}
+
+function renkGrupla(){
+const groups={};
+selected.forEach(p=>groups[p.color]=(groups[p.color]||0)+1);
+const area=document.getElementById("renkGruplari");
+area.innerHTML="";
+Object.entries(groups).forEach(([color,count])=>{
+const div=document.createElement("div");
+div.className="item";
+div.innerHTML=`<span style="display:inline-block;background:${color};width:15px;height:15px"></span> ${color}: ${count} piksel`;
+area.appendChild(div);
+});
+}
+
+function colorCheck(){
+document.getElementById("colorList").textContent=
+selected.map(p=>`X:${p.x} Y:${p.y} ${p.color}`).join("\n")||"Piksel seçilmedi.";
+}
+
+function autoSave(){
+localStorage.setItem("emirhanPlan",JSON.stringify({selected,completed:[...completed]}));
+}
+
+function saveProgress(){
+autoSave();
+info.textContent="Plan kaydedildi! 💾";
+}
+
+function loadProgress(){
+try{
+const data=JSON.parse(localStorage.getItem("emirhanPlan"));
+if(!data)return alert("Kayıt bulunamadı!");
+selected=data.selected||[];
+completed=new Set(data.completed||[]);
+showList();
+updateProgress();
+info.textContent="Kayıt yüklendi!";
+}catch(e){alert("Kayıt okunamadı!");}
+}
+
+function exportPlan(){
+const blob=new Blob([JSON.stringify({selected,completed:[...completed]},null,2)],{type:"application/json"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="emirhan-pixel-plan.json";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function clearAll(){
+ctx.clearRect(0,0,c.width,c.height);
+selected=[];
+completed.clear();
+currentIndex=-1;
+loaded=false;
+img=new Image();
+list.innerHTML="";
+document.getElementById("renkGruplari").innerHTML="";
+document.getElementById("next").textContent="Henüz seçilmedi.";
+document.getElementById("nextColor").textContent="Renk: -";
+document.getElementById("colorList").textContent="Henüz kontrol edilmedi.";
+info.textContent="Temizlendi!";
+updateProgress();
+localStorage.removeItem("emirhanPlan");
+}
+</script>
+</body>
+</html>
