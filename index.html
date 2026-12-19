@@ -278,3 +278,36 @@ localStorage.removeItem("emirhanPlan");
 </script>
 </body>
 </html>
+
+function writeEmirhan(){
+  if(!loaded){
+    alert("Önce gönderdiğin görseli yükle!");
+    return;
+  }
+
+  pixel();
+
+  const word = "EMIRHAN";
+  const size = 2;
+  const startX = 48;
+  const startY = 55;
+
+  ctx.fillStyle = "#FFD700";
+
+  [...word].forEach((letter,index)=>{
+    letters[letter].forEach((line,y)=>{
+      [...line].forEach((v,x)=>{
+        if(v==="1"){
+          ctx.fillRect(
+            startX + index*12 + x*size,
+            startY + y*size,
+            size,
+            size
+          );
+        }
+      });
+    });
+  });
+
+  info.textContent = "EMIRHAN yazısı oluşturuldu!";
+}
