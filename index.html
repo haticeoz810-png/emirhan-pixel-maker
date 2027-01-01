@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -351,3 +350,48 @@ function topluTarama(){
 
   info.textContent = "EMIRHAN yazısı oluşturuldu!";
 }
+
+<div class="panel">
+  <h2>🤖 RPLACE.LIVE BAĞLANTISI</h2>
+
+  <label>X Koordinatı</label>
+  <input id="rx" type="number" value="905">
+
+  <label>Y Koordinatı</label>
+  <input id="ry" type="number" value="648">
+
+  <br><br>
+
+  <button onclick="openRplace()">RPLACE.LIVE AÇ</button>
+  <button onclick="stopBot()">DURDUR</button>
+
+  <h3 id="botStatus">Bot beklemede.</h3>
+</div>
+
+<script>
+let botRunning = false;
+
+function openRplace(){
+  const x = Number(document.getElementById("rx").value);
+  const y = Number(document.getElementById("ry").value);
+
+  if(!Number.isInteger(x) || !Number.isInteger(y)){
+    alert("Koordinatları kontrol et!");
+    return;
+  }
+
+  document.getElementById("botStatus").textContent =
+    "Hedef hazır: X:" + x + " Y:" + y;
+
+  window.open(
+    "https://rplace.live/?x=" + x + "&y=" + y,
+    "_blank"
+  );
+}
+
+function stopBot(){
+  botRunning = false;
+  document.getElementById("botStatus").textContent =
+    "Bot durduruldu.";
+}
+</script>
