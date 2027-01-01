@@ -393,5 +393,56 @@ function stopBot(){
   botRunning = false;
   document.getElementById("botStatus").textContent =
     "Bot durduruldu.";
+<div class="panel">
+  <h2>🎯 PİKSEL YERLEŞTİRME YARDIMCISI</h2>
+
+  <p>Başlangıç X: 905 | Y: 648</p>
+  <h3 id="targetPixel">Sıradaki piksel bekleniyor.</h3>
+  <button onclick="showTarget()">SIRADAKİ PİKSEL</button>
+  <button onclick="copyTarget()">KOORDİNATI KOPYALA</button>
+</div>
+
+<script>
+let targetPixel = null;
+
+function showTarget(){
+  const index = selected.findIndex(
+    p => !completed.has(`${p.x},${p.y}`)
+  );
+
+  if(index === -1){
+    document.getElementById("targetPixel").textContent =
+      "Bütün plan tamamlandı!";
+    targetPixel = null;
+    return;
+  }
+
+  const p = selected[index];
+
+  targetPixel = {
+    x: 905 + p.x,
+    y: 648 + p.y,
+    color: p.color
+  };
+
+  document.getElementById("targetPixel").textContent =
+    `X: ${targetPixel.x} | Y: ${targetPixel.y} | Renk: ${targetPixel.color}`;
+}
+
+function copyTarget(){
+  if(!targetPixel){
+    alert("Önce sıradaki pikseli seç!");
+    return;
+  }
+
+  const text =
+    `${targetPixel.x}, ${targetPixel.y}, ${targetPixel.color}`;
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Koordinat kopyalandı!"))
+    .catch(() => alert("Kopyalama başarısız."));
+}
+</script>
+
 }
 </script>
